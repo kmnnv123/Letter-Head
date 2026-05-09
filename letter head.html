@@ -5,6 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LetterGen - Community Safeguarding</title>
+    <!-- Prevent dark mode color inversion & notch overlap -->
+    <meta name="color-scheme" content="light">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Lucide Icons -->
@@ -122,7 +125,7 @@
 <body class="h-screen bg-gray-100 flex flex-col md:flex-row font-sans text-gray-800 overflow-hidden">
 
     <!-- APP SIDEBAR -->
-    <div class="w-full md:w-64 bg-slate-900 text-white flex flex-col shadow-xl z-20 print-hidden shrink-0">
+    <div class="w-full md:w-64 bg-slate-900 text-white flex flex-col shadow-xl z-20 print-hidden shrink-0" style="padding-top: env(safe-area-inset-top, 0px);">
         <div class="p-4 md:p-6 border-b border-slate-700 flex justify-between items-center">
             <div>
                 <h1 class="text-xl font-bold flex items-center gap-2">
@@ -160,7 +163,7 @@
     <div class="flex-1 flex flex-col h-full min-h-0 overflow-hidden print-overflow-visible relative">
 
         <!-- Top Navbar -->
-        <header class="bg-white shadow-sm h-16 flex items-center justify-between px-6 shrink-0 print-hidden z-10">
+        <header class="bg-white shadow-sm min-h-[4rem] flex items-center justify-between px-6 py-2 shrink-0 print-hidden z-10" style="padding-top: max(0.5rem, env(safe-area-inset-top, 0px));">
             <h2 id="view-title" class="text-lg font-semibold text-slate-700">Drafting Letter</h2>
             <div id="edit-actions" class="flex gap-2 md:gap-3">
                 <button id="btn-preview"
@@ -252,7 +255,8 @@
 
             <!-- Overlay Header -->
             <div
-                class="h-16 bg-slate-800 text-white flex justify-between items-center px-4 sm:px-6 shadow-md print-hidden shrink-0">
+                class="bg-slate-800 text-white flex justify-between items-center px-4 py-2 sm:px-6 shadow-md print-hidden shrink-0"
+                style="padding-top: max(0.5rem, env(safe-area-inset-top, 0px)); min-height: 4rem;">
                 <h3 class="font-semibold text-lg flex items-center gap-2">
                     <i data-lucide="eye" class="text-blue-400 hidden sm:block w-5 h-5"></i>
                     <span class="hidden sm:inline">Document Preview</span>
@@ -875,13 +879,18 @@
             element.style.transform = 'none';
             element.style.marginBottom = '0';
 
+            // Prevent sub-pixel rounding error from creating an empty second page
+            const originalHeight = element.style.minHeight;
+            element.style.minHeight = '296.5mm';
+            element.style.height = '296.5mm';
+            element.style.overflow = 'hidden';
+
             const opt = {
                 margin: 0,
                 filename: `Community_Safeguarding_Letter_${currentLetter.date}.pdf`,
                 image: { type: 'jpeg', quality: 1 },
-                html2canvas: { scale: 2, useCORS: true },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-                pagebreak: { mode: 'css' }
+                html2canvas: { scale: 3, useCORS: true, letterRendering: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
             };
 
             html2pdf().set(opt).from(element).save().then(() => {
@@ -892,6 +901,9 @@
                 zones.style.display = 'block'; // Restore zones
                 element.style.transform = originalTransform;
                 element.style.marginBottom = originalMarginBottom;
+                element.style.minHeight = originalHeight;
+                element.style.height = '';
+                element.style.overflow = '';
             }).catch(err => {
                 console.error('PDF Generation Error:', err);
                 isExporting = false;
@@ -901,6 +913,9 @@
                 zones.style.display = 'block';
                 element.style.transform = originalTransform;
                 element.style.marginBottom = originalMarginBottom;
+                element.style.minHeight = originalHeight;
+                element.style.height = '';
+                element.style.overflow = '';
             });
         });
 
