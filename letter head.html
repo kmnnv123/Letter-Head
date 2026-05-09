@@ -317,8 +317,7 @@
                         <p class="font-medium">Please upload your letterhead image from the sidebar.</p>
                     </div>
 
-                    <!-- Page Break Danger Zones (Injected via JS) -->
-                    <div id="page-breaks-container"></div>
+
 
                     <!-- Main Content Area -->
                     <div id="letter-content" class="flex flex-col z-10 relative"
@@ -665,7 +664,6 @@
 
             // Apply manual positions
             applyPositionsToBlocks();
-            generatePageBreaks();
         }
 
         function updatePreviewScale() {
@@ -826,32 +824,6 @@
             });
         }
 
-        // --- Page Break Visuals ---
-        function generatePageBreaks() {
-            const container = document.getElementById('page-breaks-container');
-            container.innerHTML = '';
-            for (let i = 1; i <= 5; i++) {
-                const zone = document.createElement('div');
-                zone.className = "absolute right-0 pointer-events-none z-40 print-hidden flex flex-col justify-center items-center";
-                zone.style.left = '29.4%';
-                zone.style.top = `${i * 297 - 18}mm`;
-                zone.style.height = '36mm';
-                zone.style.backgroundColor = 'rgba(239, 68, 68, 0.08)';
-                zone.style.borderTop = '1px dashed rgba(239, 68, 68, 0.3)';
-                zone.style.borderBottom = '1px dashed rgba(239, 68, 68, 0.3)';
-
-                zone.innerHTML = `
-                    <div class="w-full border-t-2 border-red-500 border-dashed absolute top-1/2 -translate-y-1/2"></div>
-                    <div class="bg-red-500 text-white text-[12px] font-bold px-4 py-1.5 rounded-full shadow-md z-10">
-                        ✂️ PAGE ${i} BREAK ✂️
-                    </div>
-                    <div class="text-red-700 text-[11px] font-bold mt-1 z-10 bg-white/90 px-3 py-1 rounded-md text-center shadow-sm border border-red-100">
-                        If text touches this red zone, add empty lines (Enter)<br/>to push it down and create a clean margin.
-                    </div>
-                `;
-                container.appendChild(zone);
-            }
-        }
 
         // --- Export PDF ---
         document.getElementById('btn-export').addEventListener('click', function () {
@@ -867,9 +839,7 @@
             exportIcon.classList.add('animate-bounce');
             this.classList.add('opacity-75', 'cursor-wait');
 
-            // Hide danger zones temporarily during export
-            const zones = document.getElementById('page-breaks-container');
-            zones.style.display = 'none';
+
 
             const element = document.getElementById('printable-area');
 
@@ -898,7 +868,6 @@
                 exportText.textContent = 'Export PDF';
                 exportIcon.classList.remove('animate-bounce');
                 this.classList.remove('opacity-75', 'cursor-wait');
-                zones.style.display = 'block'; // Restore zones
                 element.style.transform = originalTransform;
                 element.style.marginBottom = originalMarginBottom;
                 element.style.minHeight = originalHeight;
@@ -910,7 +879,6 @@
                 exportText.textContent = 'Export PDF';
                 exportIcon.classList.remove('animate-bounce');
                 this.classList.remove('opacity-75', 'cursor-wait');
-                zones.style.display = 'block';
                 element.style.transform = originalTransform;
                 element.style.marginBottom = originalMarginBottom;
                 element.style.minHeight = originalHeight;
